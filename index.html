@@ -8,7 +8,7 @@
 <main><nav aria-label="Guide">
 <a href="#server">01 &nbsp; Server setup</a>
 <a href="#iso">02 &nbsp; Upload the ISO</a>
-<a href="#usb">03 &nbsp; Install the CPE</a>
+<a href="#usb">03 &nbsp; Rufus &amp; CPE setup</a>
 <a href="#activate">04 &nbsp; Activate a device</a>
 <a href="#calls">05 &nbsp; Test a route</a>
 <a href="#help">Troubleshooting</a></nav>
@@ -27,11 +27,23 @@ ssh operator@server.example.com</code></pre>
 sudo cp -i rbc-cpe-usb-installer.iso /opt/rbc/downloads/
 sudo chmod 644 /opt/rbc/downloads/rbc-cpe-usb-installer.iso</code></pre>
 <p>Open <strong>Downloads</strong> in the signed-in panel. Verify the ISO against the checksum supplied with your release before flashing.</p></section>
-<section id="usb"><b>03 / CPE</b><h2>Install from USB</h2>
-<aside>Installation erases the target USB. Back up its contents and detach other drives before booting. Verify the selected disk before confirming any erase prompt.</aside>
-<ol><li>Flash an 8 GB or larger USB with Rufus in ISO mode. Use an x86-64 device with Secure Boot disabled.</li>
-<li>Connect Ethernet with DHCP and Internet access. Boot from the USB. The installer downloads packages and installs the persistent system onto that same USB.</li>
-<li>Wait for the reboot. Log in as root using the initial password supplied with your release. Run <code>passwd</code> immediately.</li></ol></section>
+<section id="usb"><b>03 / Windows and CPE</b><h2>Create the RBC USB with Rufus</h2>
+<p>Use a Windows PC to write the installer. Then boot the CPE from that USB to install RBC. The USB stays in the CPE as its system drive.</p>
+<aside><strong>Back up the USB first.</strong> Rufus erases it, and the CPE installer reformats it again. Disconnect other USB drives to avoid selecting the wrong one.</aside>
+<h3>On your Windows PC</h3>
+<ol>
+<li>Download <code>rbc-cpe-usb-installer.iso</code> from the panel’s <strong>Downloads</strong> page. Keep the ISO file intact.</li>
+<li>Insert a USB drive of at least 8 GB. <a style="display:inline;font-size:inherit" href="https://rufus.ie/en/">Download Rufus from its official website</a> and run it.</li>
+<li>Under <strong>Device</strong>, check the USB drive’s name and capacity.</li>
+<li>Under <strong>Boot selection</strong>, choose <strong>Disk or ISO image</strong>. Click <strong>SELECT</strong>, open the RBC ISO and leave the other settings at the defaults Rufus selects for the image.</li>
+<li>Click <strong>START</strong>. If Rufus offers two write modes, choose <strong>Write in ISO Image mode</strong> and click <strong>OK</strong>. Avoid DD Image mode for RBC.</li>
+<li>Check the drive again before accepting the erase warning. Wait until the progress bar is fully green and reads <strong>READY</strong>. Click <strong>CLOSE</strong> and safely eject the USB.</li>
+</ol>
+<h3>On the CPE</h3>
+<ol><li>With the x86-64 CPE powered off, insert only the target USB. Connect Ethernet with DHCP and Internet access.</li>
+<li>Power on and open the firmware boot menu. The key varies by model. Disable Secure Boot in firmware settings if enabled, then select the USB drive.</li>
+<li>Press <strong>Alt+F7</strong> to check network and installation progress. If prompted to erase a disk, confirm only if its identity and size match the USB. The installer downloads packages and installs RBC onto that same drive.</li>
+<li>Leave the USB connected through reboot. Log in as root using the initial password supplied with your release. Run <code>passwd</code> immediately, then continue to step 4.</li></ol></section>
 <section id="activate"><b>04 / CPE and panel</b><h2>Activate a device</h2>
 <p>On the installed CPE, run the following as root. Use the panel hostname or IP with an optional port. Omit the URL scheme and path.</p>
 <pre><code>rbc-activate --server panel.example.com</code></pre>
