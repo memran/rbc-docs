@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RBC documentation · Operator guide</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1080px;padding:4vw;color:#193042;background:#fafbf9;font:17px/1.65 system-ui,sans-serif}header,section{border-bottom:1px solid #ccd8d7;padding:24px 0}header,b,a{color:#00685c}header{font-weight:750;letter-spacing:.08em}main{display:grid;grid-template-columns:230px minmax(0,1fr);gap:4vw}nav{position:sticky;top:24px;align-self:start;padding-top:32px}a{display:block;padding:5px 0;text-underline-offset:4px;font-size:16px}h1,h2{line-height:1.2;letter-spacing:-.035em}h1{font-size:clamp(36px,5vw,58px);margin-bottom:12px}article{min-width:0}pre{background:#122d39;color:#c3f9e4;padding:18px;overflow:auto;border-radius:8px}code{font-size:.91em}li{margin-bottom:10px}aside{border-left:4px solid #c58017;padding:12px 16px;background:#fff4df}summary{cursor:pointer;font-weight:bold;padding:10px 0}@media(max-width:740px){main{display:block}nav{position:static;padding:14px 0}nav a{display:inline-block;margin-right:14px}}
+</style>
+<header>RBC &nbsp; / &nbsp; DOCUMENTATION</header>
+<main><nav aria-label="Guide">
+<a href="#server">01 &nbsp; Server setup</a>
+<a href="#iso">02 &nbsp; Upload the ISO</a>
+<a href="#usb">03 &nbsp; Install the CPE</a>
+<a href="#activate">04 &nbsp; Activate a device</a>
+<a href="#calls">05 &nbsp; Test a route</a>
+<a href="#help">Troubleshooting</a></nav>
+<article><h1>RBC operator guide</h1>
+<p>The origination server hosts your panel. The CPE is the remote device that connects to your voice provider. If the CPE is already installed, start with step 4.</p>
+<section id="server"><b>01 / Linux server</b><h2>Set up the panel</h2>
+<p>Copy your RBC release ZIP to the server and extract it. From the extracted directory, run this as root with your panel’s actual HTTPS address.</p>
+<pre><code>sh install.sh --origin https://panel.example.com</code></pre>
+<p>Configure your HTTPS reverse proxy to forward to the local panel port. Save the initial credentials printed in the installer terminal privately. Sign in and change the initial password.</p></section>
+<section id="iso"><b>02 / Workstation</b><h2>Upload the CPE installer</h2>
+<p>From the folder containing the ISO, replace <code>operator</code> and <code>server.example.com</code> with your SSH user and Linux host.</p>
+<pre><code>scp rbc-cpe-usb-installer.iso operator@server.example.com:
+ssh operator@server.example.com</code></pre>
+<p>On the server, check for an existing file before copying. Run these commands with administrator privileges.</p>
+<pre><code>sudo mkdir -p /opt/rbc/downloads
+sudo cp -i rbc-cpe-usb-installer.iso /opt/rbc/downloads/
+sudo chmod 644 /opt/rbc/downloads/rbc-cpe-usb-installer.iso</code></pre>
+<p>Open <strong>Downloads</strong> in the signed-in panel. Verify the ISO against the checksum supplied with your release before flashing.</p></section>
+<section id="usb"><b>03 / CPE</b><h2>Install from USB</h2>
+<aside>Installation erases the target USB. Back up its contents and detach other drives before booting. Verify the selected disk before confirming any erase prompt.</aside>
+<ol><li>Flash an 8 GB or larger USB with Rufus in ISO mode. Use an x86-64 device with Secure Boot disabled.</li>
+<li>Connect Ethernet with DHCP and Internet access. Boot from the USB. The installer downloads packages and installs the persistent system onto that same USB.</li>
+<li>Wait for the reboot. Log in as root using the initial password supplied with your release. Run <code>passwd</code> immediately.</li></ol></section>
+<section id="activate"><b>04 / CPE and panel</b><h2>Activate a device</h2>
+<p>On the installed CPE, run the following as root. Use the panel hostname or IP with an optional port. Omit the URL scheme and path.</p>
+<pre><code>rbc-activate --server panel.example.com</code></pre>
+<details><summary>Using HTTP on a trusted development network?</summary>
+<p>HTTP sends enrollment data without transport encryption. Use this only for a controller explicitly installed for HTTP on an isolated network.</p>
+<pre><code>rbc-activate --server 192.168.10.20:8080 --allow-http</code></pre></details>
+<ol><li>If asked for an activation key, leave it blank and press Enter.</li>
+<li>In <strong>Nodes → Waiting for approval</strong>, verify the expected CPE-XXXXXX request, give it a recognizable name and approve it.</li>
+<li>Check for a fresh heartbeat and applied configuration. Approval alone cannot confirm connectivity.</li></ol></section>
+<section id="calls"><b>05 / Panel</b><h2>Test a route</h2>
+<p>In Settings, check the origination voice address and Tunnel ports. Verify the Tunnel connection. Add a customer and assign a provider IP account to the approved CPE under Termination.</p>
+<p>Add the account to a route group. Create a prefix rule and preview a test number to check the selected route and number rewrite. Place an authorized test call, check audio in both directions and confirm the completed segment in Call records.</p></section>
+<section id="help"><h2>Troubleshooting</h2>
+<details><summary>Activation only shows diagnostics</summary><p>You may still be in the live installer. Check installation progress and DHCP with Alt+F7. Complete the installation and boot the persistent system before activating.</p></details>
+<details><summary>The device never appears in Nodes</summary><p>Check the CPE’s network connection, DNS, panel address, port and certificate. Pending requests expire after 24 hours. Submit a fresh request if yours expired.</p></details>
+<details><summary>The device is approved but calls fail</summary><p>Check heartbeat freshness, applied configuration, Tunnel registration and provider status separately. Route preview only checks configuration. Use Call debugger to inspect the test attempt.</p></details></section>
+</article></main></html>
